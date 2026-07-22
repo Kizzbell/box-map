@@ -1,0 +1,43 @@
+# Tema clinico profesional para el mapa de boxes medicos
+
+[theme]
+primaryColor = "#0d9488"
+font = "'Inter':https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+headingFont = "'Inter':https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap"
+baseRadius = "10px"
+buttonRadius = "8px"
+baseFontSize = 15
+headingFontWeights = [700, 600, 600, 600, 500, 500]
+linkUnderline = false
+showWidgetBorder = true
+showSidebarBorder = true
+
+[theme.light]
+primaryColor = "#0d9488"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f5f7f8"
+textColor = "#1a2b32"
+borderColor = "#e2e8ea"
+greenColor = "#059669"
+orangeColor = "#d97706"
+redColor = "#dc2626"
+
+[theme.dark]
+primaryColor = "#2dd4bf"
+backgroundColor = "#0e1416"
+secondaryBackgroundColor = "#182226"
+textColor = "#e6edf0"
+borderColor = "#2a383d"
+greenColor = "#34d399"
+orangeColor = "#fbbf24"
+redColor = "#f87171"
+
+[theme.light.sidebar]
+backgroundColor = "#f5f7f8"
+secondaryBackgroundColor = "#eaeff1"
+borderColor = "#e2e8ea"
+
+[theme.dark.sidebar]
+backgroundColor = "#0a0f11"
+secondaryBackgroundColor = "#161f22"
+borderColor = "#2a383d"
