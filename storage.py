@@ -1,9 +1,6 @@
 import json
 import os
-
-# En Streamlit Cloud, usa la carpeta persistente; en local, la carpeta actual
-DATA_DIR = os.getenv("STREAMLIT_DATA_DIR", os.path.dirname(__file__))
-DATA_FILE = os.path.join(DATA_DIR, "box_data.json")
+import streamlit as st
 
 ESTADOS = ["Libre", "Ocupado", "Reservado"]
 
@@ -18,6 +15,31 @@ ESTADO_BG = {
     "Ocupado": ("rgba(239, 68, 68, 0.18)", "rgba(239, 68, 68, 0.55)"),
     "Reservado": ("rgba(245, 158, 11, 0.18)", "rgba(245, 158, 11, 0.55)"),
 }
+
+# Detecta si está en Streamlit Cloud (con secrets configurados)
+USE_GSHEETS = False
+try:
+    if hasattr(st, "secrets") and "gsheets_creds" in st.secrets:
+        import gspread
+        USE_GSHEETS = True
+except:
+    pass
+
+if USE_GSHEETS:
+    try:
+        creds_dict = st.secrets["gsheets_creds"]
+        sheet_id = st.secrets["gsheets_id"]
+
+        gc = gspread.service_account_from_dict(creds_dict)
+        sheet = gc.open_by_key(sheet_id).sheet1
+    except Exception as e:
+        st.error(f"Error conectando Google Sheets: {e}")
+        USE_GSHEETS = False
+
+# Si no está en Cloud, usa JSON local
+if not USE_GSHEETS:
+    DATA_DIR = os.path.dirname(__file__)
+    DATA_FILE = os.path.join(DATA_DIR, "box_data.json")
 
 
 def _make_box(box_id, numero, lado="izq"):
@@ -69,20 +91,34 @@ def _migrate(data):
 
 
 def load_data():
-    if not os.path.exists(DATA_FILE):
-        data = _default_data()
-        save_data(data)
-        return data
-    with open(DATA_FILE, "r", encoding="utf-8") as f:
-        data = json.load(f)
-    data = _migrate(data)
-    save_data(data)
-    return data
+    if USE_GSHEETS:
+        try:
+            cell = sheet.acell("A1")
+            if cell and cell.value:
+                data = json.loads(cell.value)
+                return _migrate(data)
+        except:
+            pass
+        return _default_data()
+    else:
+        if not os.path.exists(DATA_FILE):
+            data = _default_data()
+            save_data(data)
+            return data
+        with open(DATA_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return _migrate(data)
 
 
 def save_data(data):
-    with open(DATA_FILE, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+    if USE_GSHEETS:
+        try:
+            sheet.update("A1", [[json.dumps(data, ensure_ascii=False)]])
+        except Exception as e:
+            st.warning(f"Error guardando en Google Sheets: {e}")
+    else:
+        with open(DATA_FILE, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
 
 
 def next_pasillo_nombre(floor):
